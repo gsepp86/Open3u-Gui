@@ -14,26 +14,37 @@ aggiorna in modo indipendente tramite il gestore pacchetti del sistema (es. Home
 
 ## Funzionalità principali
 
-* **Controllo automatico dell'ambiente:** verifica all'avvio che `idevicerestore`,
-  `ideviceinfo`, `irecovery` siano nel `PATH` e che il demone `usbmuxd` sia attivo
-  (`systemctl is-active usbmuxd`, processo `usbmuxd`, oppure *Apple Mobile Device Service*
-  su Windows). Il pulsante **Apri Open3u** si abilita solo con i requisiti obbligatori
-  soddisfatti, e accanto a ogni voce mancante compare il comando di installazione.
-* **Dashboard dispositivo:** lettura rapida di nome, modello, versione iOS, build, numero di
-  serie, modello, UDID, IMEI e modalità attuale (Normale, Recovery, DFU); in Recovery/DFU
-  i dati arrivano da `irecovery -q` (ECID, iBoot).
+* **Schermata di verifica iniziale:** all'avvio vengono controllati `idevicerestore`,
+  `ideviceinfo`, `irecovery` e il demone `usbmuxd` (`systemctl is-active usbmuxd`, processo
+  `usbmuxd`, oppure servizio *Apple Mobile Device* su Windows), mostrando per ognuno
+  percorso, versione e, se manca, il comando di installazione per il sistema in uso.
+  `idevicerestore` e `usbmuxd` sono obbligatori, `ideviceinfo` e `irecovery` sono
+  facoltativi (senza di loro si perde solo la lettura info / l'uscita da Recovery).
+  Il pulsante **Apri Open3u** si abilita solo con i requisiti obbligatori soddisfatti,
+  **Ripeti la verifica** forza un nuovo controllo senza riavviare l'app.
+* **Dashboard dispositivo:** lettura rapida di nome, modello commerciale (mappa
+  `ProductType` → nome, es. `iPhone14,5` → iPhone 13), versione iOS con build, numero di
+  serie, codice modello, UDID, IMEI, numero di telefono e MAC Wi-Fi. In Recovery/DFU i dati
+  arrivano da `irecovery -q` (modello, ECID, iBoot, CPID) e la modalità (Normale, Recovery,
+  DFU) è indicata da un badge colorato.
 * **Upgrade (Salva Dati):** `idevicerestore --latest` — aggiorna iOS mantenendo i dati
   utente (ripristino di tipo *update*), utile anche per uscire da bootloop da memoria piena.
-* **Flash Pulito (Cancella Tutto):** `idevicerestore --erase --latest` con conferma
-  obbligatoria prima dell'avvio.
-* **Flash da Firmware Locale:** selezione di un file `.ipsw` dal computer, controllo che sia
-  un archivio valido e ripristino con `idevicerestore /percorso/file.ipsw`, con opzione
-  `--erase` per la cancellazione dei dati.
+* **Flash Pulito (Cancella Tutto):** `idevicerestore --latest --erase` con finestra di
+  conferma obbligatoria prima dell'avvio.
+* **Flash da Firmware Locale:** selezione di un file `.ipsw` dal computer, validazione
+  (estensione `.ipsw`, dimensione minima 64 KB, header PKZIP) e ripristino con
+  `idevicerestore /percorso/file.ipsw`; la casella **Cancella i dati** aggiunge `--erase`.
+  Anche il ripristino da IPSW chiede conferma prima di partire.
 * **Utility Recovery:** uscita rapida dalla Recovery/DFU (`irecovery -n`).
 * **Log e barra di avanzamento:** l'output del comando arriva in tempo reale nella console
   (pseudo terminale, così i tool non bufferizzano) e la barra di progresso diventa
-  determinata quando compare una percentuale (`[ 42% ]`, `progress 42`, `step 3/40`),
-  restando animata negli altri casi. Il pulsante **Interrompi** termina il processo.
+  determinata quando compare una percentuale (`[ 42% ]`, `42%`, `progress 42`, `[3/40]`,
+  `step 3/40`), restando animata a impulsi negli altri casi. Alla fine viene mostrato il
+  codice di uscita (`completato` oppure `errore (N)`); la console conserva le ultime ~4000
+  righe e il pulsante **Interrompi** termina il gruppo di processi del comando.
+* **Interfaccia in italiano:** tema chiaro in stile iOS (palette blu, schede e pulsanti
+  arrotondati), due schermate (verifica ambiente → area di lavoro) e icona dedicata
+  (squircle blu con iPhone e freccia di download) per finestra, pacchetto `.deb` e `.app`.
 
 ---
 
@@ -59,7 +70,9 @@ Su Debian/Ubuntu `idevicerestore` spesso non è pacchettizzato: va compilato da
 `libcurl4-openssl-dev`).
 
 Su Windows servono una build Windows di libimobiledevice (cartella aggiunta al `PATH`) e
-iTunes o Apple Devices installati, che forniscono il servizio usbmuxd.
+iTunes o Apple Devices installati, che forniscono il servizio usbmuxd. Oltre al `PATH`,
+l'app cerca i tool anche in `C:\Program Files\libimobiledevice` e nella cartella indicata
+dalla variabile `LIBIMOBILEDEVICE_PATH`.
 
 ---
 
@@ -74,19 +87,26 @@ iTunes o Apple Devices installati, che forniscono il servizio usbmuxd.
 | Esci da Recovery | `irecovery -n` |
 
 `-P` (`--plain-progress`) viene aggiunto solo se la versione installata di
-`idevicerestore` lo supporta; `-y` evita le domande interattive, che bloccherebbero la GUI
-(le conferme distruttive sono gestite da finestre di dialogo dell'applicazione).
+`idevicerestore` lo dichiara nel proprio `--help` (viene letto una volta e messo in cache).
+`-y` evita le domande interattive, che bloccherebbero la GUI: nessun input viene inviato su
+`stdin` (aperto su `/dev/null`), tutte le conferme distruttive sono finestre di dialogo
+dell'applicazione. L'output viene letto da uno pseudo terminale su Linux/macOS e da una
+pipe non bufferizzata su Windows, con rimozione dei codici ANSI.
 
 ---
 
 ## Installazione e avvio
 
-Dalla pagina **Releases**:
+Dalla pagina **Releases** (v1.0.0):
 
-* Linux — `sudo dpkg -i open3u_1.0.0_amd64.deb` oppure archivio portabile (`./Open3u`).
-* macOS — scompattare `Open3u-1.0.0-macos-*.zip` e spostare `Open3u.app` in Applicazioni
-  (build non firmata: al primo avvio *tasto destro → Apri*).
-* Windows — scompattare lo zip ed eseguire `Open3u.exe`.
+* **Linux** — `sudo dpkg -i open3u_1.0.0_amd64.deb`, oppure archivio portabile
+  `Open3u-1.0.0-linux-amd64.tar.gz` (`./Open3u`).
+* **macOS** — `Open3u-1.0.0-macos-arm64.zip` (Apple Silicon) o
+  `Open3u-1.0.0-macos-x86_64.zip` (Intel): scompattare e spostare `Open3u.app` in
+  Applicazioni. La build non è firmata né notarizzata: al primo avvio usare
+  *tasto destro → Apri*.
+* **Windows** — `Open3u-1.0.0-windows-x86_64.zip`: scompattare ed eseguire `Open3u.exe`
+  (nella release è allegato anche il solo eseguibile).
 
 Da sorgente:
 
@@ -103,17 +123,18 @@ python3 -m venv .venv
 ## Architettura del progetto
 
 * **Linguaggio:** Python 3.10+
-* **Framework GUI:** `customtkinter` (tema chiaro stile iOS, schede e pulsanti arrotondati).
+* **Framework GUI:** `customtkinter` 5.2.2 + Pillow (tema chiaro stile iOS, schede e
+  pulsanti arrotondati).
 * **Gestione processi:** `subprocess` con pseudo terminale + `threading` per eseguire i
   comandi CLI senza bloccare l'interfaccia, con streaming riga per riga e parsing delle
-  percentuali.
+  percentuali; una coda di eventi (`queue`) porta i risultati al thread Tk.
 
 ```text
 Open3u-Gui/
-├── main.py                  # Punto di ingresso dell'applicazione
+├── main.py                  # Punto di ingresso (controllo dipendenze, avvio GUI)
 ├── open3u/
-│   ├── app.py               # Finestra: verifica ambiente, dashboard, azioni, console
-│   ├── operations.py        # Costruzione delle righe di comando
+│   ├── app.py               # Schermata di verifica, dashboard, azioni, console
+│   ├── operations.py        # Costruzione delle righe di comando e conferme
 │   ├── runner.py            # Esecuzione streaming + parsing del progresso
 │   ├── tools.py             # Ricerca dei binari nel PATH e stato di usbmuxd
 │   ├── device.py            # Parsing di ideviceinfo / irecovery, nomi commerciali
@@ -139,12 +160,31 @@ pyinstaller --noconfirm --clean open3u.spec   # macOS: dist/Open3u.app · Window
 ```
 
 PyInstaller non fa cross-compilazione: ogni pacchetto va costruito sul proprio sistema. Il
-workflow `release` esegue la build su Ubuntu, macOS (arm64 e Intel) e Windows a ogni tag
-`v*` e allega gli artefatti alla Release:
+workflow `release` esegue la build su Ubuntu 22.04, macOS 15 (arm64), macOS 15 Intel e
+Windows 2022 a ogni tag `v*` e allega gli artefatti alla Release:
 
 ```bash
 git tag v1.0.0 && git push origin v1.0.0
 ```
+
+Il pacchetto `.deb` dichiara le dipendenze delle librerie X usate da Tk
+(`libc6, libxcb1, libx11-6, libxext6, libxrender1, libxft2, libfontconfig1`) e consiglia
+`usbmuxd, libimobiledevice-utils, idevicerestore`.
+
+---
+
+## Differenze rispetto alla specifica iniziale
+
+Il README originale elencava alcune funzioni che la 1.0.0 **non** include ancora, e che
+sono state rimosse dalla documentazione per non promettere ciò che l'app non fa:
+
+* avvio assistito di `usbmuxd` via `pkexec` sui sistemi senza systemd (l'app si limita a
+  verificare lo stato e a mostrare il comando di installazione);
+* stato della batteria nella dashboard;
+* riavvio e spegnimento forzato tramite `idevicediagnostics`;
+* console espandibile a schermo intero e selettore tema chiaro/scuro (il tema è chiaro,
+  in stile iOS);
+* invio automatico di `YES\n` su `stdin`: sostituito da `-y` più conferme grafiche.
 
 ---
 
