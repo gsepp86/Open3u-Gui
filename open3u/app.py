@@ -5,6 +5,7 @@ from __future__ import annotations
 import queue
 import threading
 import tkinter as tk
+import webbrowser
 from tkinter import filedialog, messagebox
 from typing import Optional
 
@@ -117,6 +118,11 @@ class SetupScreen(ctk.CTkFrame):
         )
         self.continue_button.grid(row=0, column=2, sticky="e")
 
+        self.guide_link = self._link(
+            actions, "Guida all'installazione", tools.INSTALL_GUIDE_URL
+        )
+        self.guide_link.grid(row=0, column=1, sticky="w", padx=(14, 10))
+
         ctk.CTkLabel(
             wrapper,
             text=f"v{theme.APP_VERSION} · idevicerestore · ideviceinfo · irecovery",
@@ -125,6 +131,24 @@ class SetupScreen(ctk.CTkFrame):
         ).grid(row=5, column=0, pady=(14, 0))
 
     # ------------------------------------------------------------------ actions
+    def _open_url(self, url: str) -> None:
+        try:
+            webbrowser.open(url)
+        except Exception:
+            pass
+
+    def _link(self, parent, text: str, url: str, size: int = 10):
+        label = ctk.CTkLabel(
+            parent,
+            text=text,
+            font=theme.ui_font(size, "bold"),
+            text_color=theme.ACCENT,
+            cursor="hand2",
+            anchor="w",
+        )
+        label.bind("<Button-1>", lambda _event: self._open_url(url))
+        return label
+
     def _continue(self) -> None:
         self._on_continue()
 
@@ -215,6 +239,11 @@ class SetupScreen(ctk.CTkFrame):
                 justify="left",
                 wraplength=520,
             ).grid(row=2, column=1, sticky="w", pady=(2, 0))
+
+        if not check.ok and check.url:
+            self._link(row, f"{check.url_label} →", check.url).grid(
+                row=3, column=1, sticky="w", pady=(4, 0)
+            )
 
 
 class MainScreen(ctk.CTkFrame):

@@ -49,6 +49,8 @@ class Check:
     ok: bool
     required: bool
     hint: str = ""
+    url: str = ""
+    url_label: str = "Scarica e installa"
 
 
 _INSTALL_HINTS = {
@@ -62,6 +64,37 @@ _INSTALL_HINTS = {
         "servizio Apple Mobile Device (iTunes o Apple Devices)."
     ),
 }
+
+# Pagine ufficiali da aprire quando un pacchetto non è installato.
+INSTALL_GUIDE_URL = (
+    "https://github.com/gsepp86/Open3u-Gui#requisiti-di-sistema-dipendenze-esterne"
+)
+
+_DOWNLOAD_URLS = {
+    "Linux": {
+        "idevicerestore": "https://github.com/libimobiledevice/idevicerestore",
+        "ideviceinfo": "https://github.com/libimobiledevice/libimobiledevice",
+        "irecovery": "https://github.com/libimobiledevice/libirecovery",
+        "usbmuxd": "https://github.com/libimobiledevice/usbmuxd",
+    },
+    "macOS": {
+        "idevicerestore": "https://github.com/libimobiledevice/idevicerestore",
+        "ideviceinfo": "https://github.com/libimobiledevice/libimobiledevice",
+        "irecovery": "https://github.com/libimobiledevice/libirecovery",
+        "usbmuxd": "https://github.com/libimobiledevice/usbmuxd",
+    },
+    "Windows": {
+        "idevicerestore": "https://github.com/jrjr/libimobiledevice-windows/releases",
+        "ideviceinfo": "https://github.com/jrjr/libimobiledevice-windows/releases",
+        "irecovery": "https://github.com/jrjr/libimobiledevice-windows/releases",
+        "usbmuxd": "https://support.apple.com/it-it/downloads",
+    },
+}
+
+
+def download_url(key: str) -> str:
+    """Download page for a missing tool, falling back to the install guide."""
+    return _DOWNLOAD_URLS.get(platform_name(), {}).get(key, INSTALL_GUIDE_URL)
 
 
 def platform_name() -> str:
@@ -212,6 +245,7 @@ def environment_check() -> list[Check]:
                     ok=False,
                     required=spec.required,
                     hint=hints,
+                    url=download_url(spec.name),
                 )
             )
 
@@ -224,6 +258,12 @@ def environment_check() -> list[Check]:
             ok=active,
             required=True,
             hint="" if active else hints,
+            url="" if active else download_url("usbmuxd"),
+            url_label=(
+                "Scarica iTunes o Apple Devices"
+                if platform_name() == "Windows"
+                else "Scarica e installa"
+            ),
         )
     )
     return checks

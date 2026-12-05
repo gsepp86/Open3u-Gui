@@ -9,7 +9,7 @@ import customtkinter as ctk
 
 APP_NAME = "Open3u"
 APP_TAGLINE = "Upgrade e flash firmware iOS"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 
 BG = "#EDF1F7"
 SURFACE = "#FFFFFF"

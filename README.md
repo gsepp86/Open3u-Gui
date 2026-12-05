@@ -22,6 +22,11 @@ aggiorna in modo indipendente tramite il gestore pacchetti del sistema (es. Home
   facoltativi (senza di loro si perde solo la lettura info / l'uscita da Recovery).
   Il pulsante **Apri Open3u** si abilita solo con i requisiti obbligatori soddisfatti,
   **Ripeti la verifica** forza un nuovo controllo senza riavviare l'app.
+* **Download dei pacchetti mancanti:** accanto a ogni voce non trovata compare un link
+  cliccabile che apre nel browser la pagina ufficiale del pacchetto — GitHub del progetto
+  su Linux/macOS, build precompilate `libimobiledevice-windows` su Windows, pagina download
+  Apple per il servizio USB di Windows — e il link **Guida all'installazione** apre le
+  istruzioni di questo README, così il primo avvio non richiede di cercare i comandi.
 * **Dashboard dispositivo:** lettura rapida di nome, modello commerciale (mappa
   `ProductType` → nome, es. `iPhone14,5` → iPhone 13), versione iOS con build, numero di
   serie, codice modello, UDID, IMEI, numero di telefono e MAC Wi-Fi. In Recovery/DFU i dati
@@ -61,18 +66,42 @@ sudo apt update && sudo apt install -y usbmuxd libimobiledevice-utils python3-tk
 ### 2. Motore di flashing aggiornato
 
 ```bash
-brew install idevicerestore libirecovery        # macOS / Linux con Homebrew
+brew install libimobiledevice libirecovery        # macOS / Linux con Homebrew
 ```
+
+Su macOS l'aggiornamento delle librerie avviene con Homebrew:
+
+```bash
+brew install libimobiledevice libirecovery usbmuxd
+```
+
+`idevicerestore` non è distribuito da Homebrew: va compilato da
+<https://github.com/libimobiledevice/idevicerestore> (dipendenze: `libtool autoconf automake`
+più le librerie installate con il comando sopra).
 
 Su Debian/Ubuntu `idevicerestore` spesso non è pacchettizzato: va compilato da
 <https://github.com/libimobiledevice/idevicerestore> (dipendenze: `libimobiledevice-dev`,
 `libusbmuxd-dev`, `libplist-dev`, `libirecovery-dev`, `libssl-dev`, `libzip-dev`,
 `libcurl4-openssl-dev`).
 
-Su Windows servono una build Windows di libimobiledevice (cartella aggiunta al `PATH`) e
-iTunes o Apple Devices installati, che forniscono il servizio usbmuxd. Oltre al `PATH`,
-l'app cerca i tool anche in `C:\Program Files\libimobiledevice` e nella cartella indicata
-dalla variabile `LIBIMOBILEDEVICE_PATH`.
+Su Windows servono una build Windows di libimobiledevice
+(<https://github.com/jrjr/libimobiledevice-windows/releases>), la cartella aggiunta al
+`PATH`, e iTunes o Apple Devices installati, che forniscono il servizio usbmuxd. Oltre al
+`PATH`, l'app cerca i tool anche in `C:\Program Files\libimobiledevice` e nella cartella
+indicata dalla variabile `LIBIMOBILEDEVICE_PATH`.
+
+Le stesse pagine sono raggiungibili dall'app: ogni voce mancante nella schermata di
+verifica mostra il pulsante-link **Scarica e installa** (su Windows, per `usbmuxd`,
+**Scarica iTunes o Apple Devices**).
+
+### Link di download
+
+| Pacchetto | Linux / macOS | Windows |
+| --- | --- | --- |
+| `idevicerestore` | <https://github.com/libimobiledevice/idevicerestore> | <https://github.com/jrjr/libimobiledevice-windows/releases> |
+| `ideviceinfo` (`libimobiledevice`) | <https://github.com/libimobiledevice/libimobiledevice> | <https://github.com/jrjr/libimobiledevice-windows/releases> |
+| `irecovery` (`libirecovery`) | <https://github.com/libimobiledevice/libirecovery> | <https://github.com/jrjr/libimobiledevice-windows/releases> |
+| `usbmuxd` | <https://github.com/libimobiledevice/usbmuxd> | <https://support.apple.com/it-it/downloads> |
 
 ---
 
@@ -97,15 +126,15 @@ pipe non bufferizzata su Windows, con rimozione dei codici ANSI.
 
 ## Installazione e avvio
 
-Dalla pagina **Releases** (v1.0.0):
+Dalla pagina **Releases** (v1.1.0):
 
-* **Linux** — `sudo dpkg -i open3u_1.0.0_amd64.deb`, oppure archivio portabile
-  `Open3u-1.0.0-linux-amd64.tar.gz` (`./Open3u`).
-* **macOS** — `Open3u-1.0.0-macos-arm64.zip` (Apple Silicon) o
-  `Open3u-1.0.0-macos-x86_64.zip` (Intel): scompattare e spostare `Open3u.app` in
+* **Linux** — `sudo dpkg -i open3u_1.1.0_amd64.deb`, oppure archivio portabile
+  `Open3u-1.1.0-linux-amd64.tar.gz` (`./Open3u`).
+* **macOS** — `Open3u-1.1.0-macos-arm64.zip` (Apple Silicon) o
+  `Open3u-1.1.0-macos-x86_64.zip` (Intel): scompattare e spostare `Open3u.app` in
   Applicazioni. La build non è firmata né notarizzata: al primo avvio usare
   *tasto destro → Apri*.
-* **Windows** — `Open3u-1.0.0-windows-x86_64.zip`: scompattare ed eseguire `Open3u.exe`
+* **Windows** — `Open3u-1.1.0-windows-x86_64.zip`: scompattare ed eseguire `Open3u.exe`
   (nella release è allegato anche il solo eseguibile).
 
 Da sorgente:
@@ -164,7 +193,7 @@ workflow `release` esegue la build su Ubuntu 22.04, macOS 15 (arm64), macOS 15 I
 Windows 2022 a ogni tag `v*` e allega gli artefatti alla Release:
 
 ```bash
-git tag v1.0.0 && git push origin v1.0.0
+git tag v1.1.0 && git push origin v1.1.0
 ```
 
 Il pacchetto `.deb` dichiara le dipendenze delle librerie X usate da Tk
@@ -175,7 +204,7 @@ Il pacchetto `.deb` dichiara le dipendenze delle librerie X usate da Tk
 
 ## Differenze rispetto alla specifica iniziale
 
-Il README originale elencava alcune funzioni che la 1.0.0 **non** include ancora, e che
+Il README originale elencava alcune funzioni che la 1.1.0 **non** include ancora, e che
 sono state rimosse dalla documentazione per non promettere ciò che l'app non fa:
 
 * avvio assistito di `usbmuxd` via `pkexec` sui sistemi senza systemd (l'app si limita a
