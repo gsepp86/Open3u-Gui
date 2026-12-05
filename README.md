@@ -1,4 +1,4 @@
-# LibreFlash-iOS
+# Open3u-Gui
 
 Un'interfaccia grafica (GUI) leggera, moderna e open-source per Linux (testata su Linux Mint e MX Linux), ispirata alla semplicità di 3uTools.
 
