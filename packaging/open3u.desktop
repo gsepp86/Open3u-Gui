@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Open3u
+GenericName=iOS firmware toolkit
+Comment=Aggiorna, ripristina e ispeziona iPhone e iPad con idevicerestore
+Exec=Open3u
+Icon=open3u
+Terminal=false
+Categories=Utility;System;
+Keywords=iphone;ipad;ios;firmware;ipsw;idevicerestore;libimobiledevice;
+StartupNotify=true
