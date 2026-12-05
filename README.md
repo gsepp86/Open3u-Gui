@@ -2,7 +2,7 @@
 
 Un'interfaccia grafica (GUI) leggera, moderna e open-source per Linux (testata su Linux Mint e MX Linux), ispirata alla semplicità di 3uTools.
 
-**LibreFlash-iOS** agisce esclusivamente come *wrapper grafico* attorno agli strumenti ufficiali da riga di comando della suite `libimobiledevice` (`idevicerestore`, `ideviceinfo`, `irecovery`). Non include binari proprietari o precompilati: il motore sottostante si aggiorna in modo indipendente tramite il gestore pacchetti del sistema (es. Homebrew / `apt`).
+**Open3u-Gui** agisce esclusivamente come *wrapper grafico* attorno agli strumenti ufficiali da riga di comando della suite `libimobiledevice` (`idevicerestore`, `ideviceinfo`, `irecovery`). Non include binari proprietari o precompilati: il motore sottostante si aggiorna in modo indipendente tramite il gestore pacchetti del sistema (es. Homebrew / `apt`).
 
 ---
 
@@ -43,7 +43,7 @@ brew install idevicerestore libirecovery
 * **Gestione processi:** Modulo `subprocess` + `threading` per eseguire i comandi CLI senza bloccare l'interfaccia grafica, gestendo automaticamente i prompt interattivi (es. invio automatico di `YES\n` su `stdin` previa conferma tramite finestra di dialogo grafica).
 * **Struttura cartelle consigliata:**
   ```text
-  LibreFlash-iOS/
+  Open3u-Gui/
   ├── main.py              # Punto di ingresso dell'applicazione GUI
   ├── core/
   │   ├── checker.py       # Verifica dipendenze nel PATH e stato di usbmuxd
@@ -61,7 +61,7 @@ brew install idevicerestore libirecovery
 
 ```bash
 git clone https://github.com
-cd LibreFlash-iOS
+cd Open3u-Gui
 pip install -r requirements.txt
 python3 main.py
 ```
