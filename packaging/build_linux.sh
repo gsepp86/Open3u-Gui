@@ -81,7 +81,7 @@ Section: utils
 Priority: optional
 Architecture: ${ARCH}
 Maintainer: Open3u <open3u@users.noreply.github.com>
-Depends: libc6, libx11-6, libxext6, libxrender1, libxft2, libfontconfig1
+Depends: libc6, libxcb1, libx11-6, libxext6, libxrender1, libxft2, libfontconfig1
 Recommends: usbmuxd, libimobiledevice-utils, idevicerestore
 Description: Interfaccia grafica per idevicerestore, ideviceinfo e irecovery
  Open3u offre una finestra in stile 3uTools per aggiornare iOS mantenendo i dati,
