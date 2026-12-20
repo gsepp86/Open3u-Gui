@@ -1,5 +1,9 @@
 # Open3u-Gui
 
+## Anteprima
+
+![Interfaccia di Open3u](docs/screenshots/interfaccia.png)
+
 Un'interfaccia grafica (GUI) leggera, moderna e open-source ispirata alla semplicità di
 3uTools, testata su Linux Mint e MX Linux e disponibile anche per macOS e Windows.
 
