@@ -1,5 +1,7 @@
 # Open3u-Gui
 
+🇬🇧 [English version](README.en.md)
+
 ## Anteprima
 
 
