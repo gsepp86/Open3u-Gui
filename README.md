@@ -230,3 +230,7 @@ effettuare un backup prima di eseguire operazioni di flashing.
 > **Attenzione:** il flash cancella i dati e, se interrotto, può rendere il dispositivo
 > inutilizzabile. `--latest` scarica l'ultimo firmware firmato e non conserva il baseband
 > dei dispositivi con unlock. Usare a proprio rischio.
+
+Donazioni facoltative:
+
+<a href="https://paypal.me/PeppeCP"><img src="https://img.shields.io/badge/Donate-PayPal-blue.svg?logo=paypal&style=for-the-badge" alt="Donate via PayPal" width="220"></a>
